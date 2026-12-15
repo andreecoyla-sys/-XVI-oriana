@@ -621,3 +621,26 @@ body {
   font-weight: 700;
   cursor: pointer;
 }
+
+.header-right-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-logout {
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid #d15b7c;
+  background: #fff0f5;
+  color: #962246;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-logout:hover {
+  background: #962246;
+  color: #ffffff;
+}
