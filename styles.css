@@ -946,3 +946,35 @@ body {
   border: 1px solid #ffd588;
   color: #ffffff;
 }
+
+/* =========================================================
+   TRAER REGALO + SHOW SORPRESA AL LADO Y POOL PARTY MÁS NOTORIO
+   ========================================================= */
+.pool-letters {
+  font-size: clamp(3.2rem, 12.6vw, 4.5rem);
+  -webkit-text-stroke: 1.6px #7d1333;
+  filter: drop-shadow(0 6px 10px rgba(139, 34, 65, 0.5));
+}
+
+.party-label {
+  font-size: clamp(1.42rem, 5.3vw, 1.9rem);
+  letter-spacing: 0.24em;
+}
+
+.event-extras {
+  width: 100%;
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  margin: 2px 0;
+}
+
+.extra-pill {
+  flex: 0 1 auto;
+  white-space: nowrap;
+  padding: 4px 8px;
+  font-size: clamp(0.56rem, 1.75vw, 0.68rem);
+  letter-spacing: 0.02em;
+}
