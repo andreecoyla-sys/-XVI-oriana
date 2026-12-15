@@ -1095,3 +1095,112 @@ body {
     box-shadow: 0 14px 30px rgba(226, 70, 118, 0.52);
   }
 }
+
+/* =========================================================
+   MOVIMIENTO Y REALCE EN "ORIANA CARPIO · 16 · POOL PARTY"
+   ========================================================= */
+
+/* Nombre "Oriana Carpio": flotación suave y mejor contraste */
+.celebrant-block .guest-name {
+  text-shadow:
+    0 2px 0 rgba(255, 255, 255, 0.9),
+    0 6px 14px rgba(150, 34, 70, 0.25);
+  animation: orianaFloat 3.8s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* Destellos "✦" alrededor del nombre */
+.celebrant-block .sparkle {
+  animation: sparkleTwinkle 2.4s ease-in-out infinite;
+}
+.celebrant-block .sparkle.s2 { animation-delay: 0.6s; }
+.celebrant-block .sparkle.s3 { animation-delay: 1.2s; }
+.celebrant-block .sparkle.s4 { animation-delay: 1.8s; }
+
+/* Número "16": pulso suave y trazos más definidos */
+.celebrant-block .age-num {
+  text-shadow:
+    0 2px 0 rgba(255, 255, 255, 0.9),
+    0 4px 10px rgba(150, 34, 70, 0.22);
+  animation: agePulse 3.2s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* Corazón superior del bloque POOL PARTY */
+.pool-party-block .heart-accent {
+  display: inline-block;
+  animation: heartBeatSoft 2.2s ease-in-out infinite;
+}
+
+/* Letras de "POOL": ola escalonada letra por letra */
+.pool-party-block .pool-letters span {
+  display: inline-block;
+  filter: drop-shadow(0 4px 8px rgba(120, 22, 52, 0.28));
+  animation: poolWave 2.8s ease-in-out infinite;
+  will-change: transform;
+}
+.pool-party-block .pool-letters span:nth-child(2) { animation-delay: 0.14s; }
+.pool-party-block .pool-letters span:nth-child(3) { animation-delay: 0.28s; }
+.pool-party-block .pool-letters span:nth-child(4) { animation-delay: 0.42s; }
+
+/* Etiqueta "♥ PARTY ♥": mayor nitidez y vaivén sutil */
+.pool-party-block .party-label {
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.85);
+  animation: partyFloat 3s ease-in-out infinite;
+}
+
+@keyframes orianaFloat {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes agePulse {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.06);
+  }
+}
+
+@keyframes poolWave {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes partyFloat {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-2px);
+  }
+}
+
+@keyframes heartBeatSoft {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.16);
+  }
+}
+
+@keyframes sparkleTwinkle {
+  0%, 100% {
+    opacity: 0.55;
+    transform: scale(0.9) rotate(0deg);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.2) rotate(15deg);
+  }
+}
