@@ -845,3 +845,30 @@ body {
 .btn-popup-ok:hover {
   transform: scale(1.02);
 }
+
+/* NOTAS ADICIONALES (REGALO Y SHOW SORPRESA) */
+.event-extras {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  margin: 2px 0;
+}
+
+.extra-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.82);
+  border: 1px solid rgba(209, 91, 124, 0.42);
+  color: var(--rose-dark);
+  font-family: 'Cinzel', serif;
+  font-size: clamp(0.6rem, 1.9vw, 0.72rem);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  box-shadow: 0 2px 7px rgba(150, 34, 70, 0.12);
+}
