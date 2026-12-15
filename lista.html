@@ -13,11 +13,37 @@
   <link rel="stylesheet" href="./lista.css" />
 </head>
 <body>
+  <!-- PANTALLA DE LOGIN PARA CONTROL EN PUERTA -->
+  <section class="login-gate" id="loginGate" aria-label="Acceso restringido">
+    <div class="login-card">
+      <span class="login-badge">ACCESO RESTRINGIDO</span>
+      <h1 class="login-title">Oriana Carpio 16</h1>
+      <p class="login-subtitle">Ingresa tus credenciales para administrar la lista de invitados en puerta.</p>
+
+      <form id="loginForm" class="login-form">
+        <div class="login-field">
+          <label for="loginEmail">Correo</label>
+          <input type="email" id="loginEmail" placeholder="puerta@oriana.com" required autocomplete="email" />
+        </div>
+
+        <div class="login-field">
+          <label for="loginPassword">Contraseña</label>
+          <input type="password" id="loginPassword" placeholder="••••••••" required autocomplete="current-password" />
+        </div>
+
+        <p class="login-error" id="loginError" role="alert"></p>
+
+        <button type="submit" class="btn-login" id="btnLoginSubmit">INGRESAR A LA LISTA</button>
+      </form>
+    </div>
+  </section>
+
   <main class="container">
     <header class="header-card">
       <div class="header-top">
         <a href="./index.html" class="back-link">← Invitación</a>
         <span class="event-tag">12 ENE · 2:00 - 8:30 PM · MEJÍA</span>
+        <button type="button" class="btn-logout" id="btnLogout" style="display: none;">Salir</button>
       </div>
       <h1 class="title-script">Oriana Carpio 16</h1>
       <p class="subtitle">CONTROL DE INGRESO · POOL PARTY</p>
