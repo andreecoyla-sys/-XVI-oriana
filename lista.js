@@ -1,5 +1,13 @@
 const STORAGE_KEY = "oriana_invitados_demo";
 
+// Referencias de Login (Supabase Auth)
+const loginGate = document.getElementById("loginGate");
+const loginForm = document.getElementById("loginForm");
+const loginError = document.getElementById("loginError");
+const btnLoginSubmit = document.getElementById("btnLoginSubmit");
+const btnLogout = document.getElementById("btnLogout");
+
+// Referencias principales de la lista
 const searchInput = document.getElementById("searchInput");
 const guestListEl = document.getElementById("guestList");
 const statTotalEl = document.getElementById("statTotal");
@@ -8,6 +16,7 @@ const statPendingEl = document.getElementById("statPending");
 const btnAddDoor = document.getElementById("btnAddDoor");
 const tabButtons = document.querySelectorAll(".tab-btn");
 
+// Modales de formulario y eliminación
 const guestFormModal = document.getElementById("guestFormModal");
 const formModalTitle = document.getElementById("formModalTitle");
 const formModalDesc = document.getElementById("formModalDesc");
@@ -29,6 +38,9 @@ const btnConfirmDelete = document.getElementById("btnConfirmDelete");
 let currentFilter = "all";
 let editingGuestId = null;
 let deletingGuestId = null;
+let guestsCache = [];
+let realtimeChannel = null;
+let listaIniciada = false;
 
 function normalizeText(value) {
   return String(value || "")
@@ -39,7 +51,7 @@ function normalizeText(value) {
     .trim();
 }
 
-function getGuests() {
+function getLocalGuests() {
   try {
     return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
   } catch {
@@ -47,7 +59,7 @@ function getGuests() {
   }
 }
 
-function saveGuests(guests) {
+function saveLocalGuests(guests) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(guests));
 }
 
@@ -65,6 +77,58 @@ function escapeHtml(text) {
   return div.innerHTML;
 }
 
+// Normaliza registros de Supabase al formato visual de la lista
+function mapDbRow(row) {
+  const isEntered = row.estado_puerta === "ingreso" || Boolean(row.ingreso);
+  return {
+    id: String(row.id),
+    nombre_completo: row.nombre_completo,
+    nombre_normalizado: row.nombre_normalizado || normalizeText(row.nombre_completo),
+    origen: row.origen || "invitacion",
+    ingreso: isEntered,
+    hora_ingreso: row.hora_ingreso || null
+  };
+}
+
+async function fetchGuestsFromDb() {
+  if (!window.orianaDb) {
+    guestsCache = getLocalGuests().map(mapDbRow);
+    renderList();
+    return;
+  }
+
+  const { data, error } = await window.orianaDb
+    .from(window.ORIANA_TABLE)
+    .select("*")
+    .order("id", { ascending: false });
+
+  if (error) {
+    console.error("Error cargando invitados de Supabase:", error);
+    guestsCache = getLocalGuests().map(mapDbRow);
+    renderList();
+    return;
+  }
+
+  guestsCache = (data || []).map(mapDbRow);
+  saveLocalGuests(guestsCache);
+  renderList();
+}
+
+function subscribeRealtime() {
+  if (!window.orianaDb || realtimeChannel) return;
+
+  realtimeChannel = window.orianaDb
+    .channel("invitados-oriana-puerta")
+    .on(
+      "postgres_changes",
+      { event: "*", schema: "public", table: window.ORIANA_TABLE },
+      () => {
+        fetchGuestsFromDb();
+      }
+    )
+    .subscribe();
+}
+
 function updateStats(guests) {
   const total = guests.length;
   const entered = guests.filter((g) => g.ingreso).length;
@@ -76,7 +140,7 @@ function updateStats(guests) {
 }
 
 function renderList() {
-  const guests = getGuests();
+  const guests = guestsCache;
   updateStats(guests);
 
   const termNorm = normalizeText(searchInput.value);
@@ -109,13 +173,14 @@ function renderList() {
     .map((guest) => {
       const isEntered = Boolean(guest.ingreso);
       const enteredClass = isEntered ? "entered" : "";
+      const origenLabel = guest.origen === "puerta" ? " · Puerta" : "";
       const statusText = isEntered
-        ? `✓ Ingresó (${guest.hora_ingreso || "registrado"})`
-        : "Pendiente de ingreso";
+        ? `✓ Ingresó${guest.hora_ingreso ? ` (${escapeHtml(guest.hora_ingreso)})` : ""}${origenLabel}`
+        : `Pendiente de ingreso${origenLabel}`;
 
       const ingresoBtn = isEntered
-        ? `<button type="button" class="btn-checkin is-done" data-action="toggle-ingreso" data-id="${guest.id}" title="Tocar para desmarcar">✓ Ingresó</button>`
-        : `<button type="button" class="btn-checkin" data-action="toggle-ingreso" data-id="${guest.id}">Ingresó</button>`;
+        ? `<button type="button" class="btn-checkin is-done" data-action="toggle-ingreso" data-id="${escapeHtml(guest.id)}" title="Tocar para desmarcar">✓ Ingresó</button>`
+        : `<button type="button" class="btn-checkin" data-action="toggle-ingreso" data-id="${escapeHtml(guest.id)}">Ingresó</button>`;
 
       return `
         <article class="guest-row ${enteredClass}">
@@ -125,8 +190,8 @@ function renderList() {
           </div>
           <div class="guest-actions">
             ${ingresoBtn}
-            <button type="button" class="btn-edit" data-action="edit" data-id="${guest.id}">Editar</button>
-            <button type="button" class="btn-delete" data-action="delete" data-id="${guest.id}">Eliminar</button>
+            <button type="button" class="btn-edit" data-action="edit" data-id="${escapeHtml(guest.id)}">Editar</button>
+            <button type="button" class="btn-delete" data-action="delete" data-id="${escapeHtml(guest.id)}">Eliminar</button>
           </div>
         </article>
       `;
@@ -199,7 +264,7 @@ deleteModal.addEventListener("click", (e) => {
   if (e.target === deleteModal) closeDeleteModal();
 });
 
-doorGuestForm.addEventListener("submit", (e) => {
+doorGuestForm.addEventListener("submit", async (e) => {
   e.preventDefault();
   clearFormError();
 
@@ -210,83 +275,161 @@ doorGuestForm.addEventListener("submit", (e) => {
   }
 
   const nombreNorm = normalizeText(nombre);
-  const guests = getGuests();
+  const originalText = btnSubmitFormModal.textContent;
+  btnSubmitFormModal.disabled = true;
+  btnSubmitFormModal.textContent = "GUARDANDO...";
 
-  if (editingGuestId !== null) {
-    const idx = guests.findIndex((g) => g.id === editingGuestId);
-    if (idx === -1) {
+  try {
+    // MODO EDICIÓN
+    if (editingGuestId !== null) {
+      const duplicado = guestsCache.some(
+        (g) => g.id !== editingGuestId && normalizeText(g.nombre_completo) === nombreNorm
+      );
+      if (duplicado) {
+        showFormError("Ya existe otro invitado con ese nombre en la lista.");
+        return;
+      }
+
+      if (window.orianaDb) {
+        const { error } = await window.orianaDb
+          .from(window.ORIANA_TABLE)
+          .update({
+            nombre_completo: nombre,
+            nombre_normalizado: nombreNorm
+          })
+          .eq("id", editingGuestId);
+
+        if (error) throw error;
+        await fetchGuestsFromDb();
+      } else {
+        const idx = guestsCache.findIndex((g) => g.id === editingGuestId);
+        if (idx !== -1) guestsCache[idx].nombre_completo = nombre;
+        saveLocalGuests(guestsCache);
+        renderList();
+      }
+
       closeFormModal();
       return;
     }
 
-    const duplicado = guests.some(
-      (g, i) => i !== idx && normalizeText(g.nombre_completo) === nombreNorm
+    // MODO REGISTRO NUEVO EN PUERTA
+    const duplicado = guestsCache.some(
+      (g) => normalizeText(g.nombre_completo) === nombreNorm
     );
     if (duplicado) {
-      showFormError("Ya existe otro invitado con ese nombre en la lista.");
+      showFormError(`"${nombre}" ya está registrado en la lista.`);
       return;
     }
 
-    guests[idx].nombre_completo = nombre;
-    saveGuests(guests);
+    const marcoIngreso = doorGuestEntered.checked;
+    const estadoPuerta = marcoIngreso ? "ingreso" : "confirmado";
+
+    if (window.orianaDb) {
+      const { error } = await window.orianaDb
+        .from(window.ORIANA_TABLE)
+        .insert([
+          {
+            nombre_completo: nombre,
+            nombre_normalizado: nombreNorm,
+            origen: "puerta",
+            estado_puerta: estadoPuerta
+          }
+        ]);
+
+      if (error) {
+        if (error.code === "23505") {
+          showFormError(`"${nombre}" ya está registrado en la lista.`);
+          return;
+        }
+        throw error;
+      }
+
+      await fetchGuestsFromDb();
+    } else {
+      guestsCache.unshift({
+        id: String(Date.now()),
+        nombre_completo: nombre,
+        nombre_normalizado: nombreNorm,
+        origen: "puerta",
+        ingreso: marcoIngreso,
+        hora_ingreso: marcoIngreso ? formatCurrentTime() : null
+      });
+      saveLocalGuests(guestsCache);
+      renderList();
+    }
+
     closeFormModal();
-    renderList();
-    return;
+  } catch (err) {
+    console.error("Error guardando invitado:", err);
+    showFormError("No se pudo guardar en Supabase. Revisa tu conexión o permisos.");
+  } finally {
+    btnSubmitFormModal.disabled = false;
+    btnSubmitFormModal.textContent = originalText;
   }
-
-  const duplicado = guests.some(
-    (g) => normalizeText(g.nombre_completo) === nombreNorm
-  );
-  if (duplicado) {
-    showFormError(`"${nombre}" ya está registrado en la lista.`);
-    return;
-  }
-
-  const marcoIngreso = doorGuestEntered.checked;
-  guests.push({
-    id: Date.now(),
-    nombre_completo: nombre,
-    ingreso: marcoIngreso,
-    hora_ingreso: marcoIngreso ? formatCurrentTime() : null
-  });
-
-  saveGuests(guests);
-  closeFormModal();
-  renderList();
 });
 
-btnConfirmDelete.addEventListener("click", () => {
+btnConfirmDelete.addEventListener("click", async () => {
   if (deletingGuestId === null) return;
-  const guests = getGuests().filter((g) => g.id !== deletingGuestId);
-  saveGuests(guests);
-  closeDeleteModal();
-  renderList();
+  const targetId = deletingGuestId;
+  btnConfirmDelete.disabled = true;
+
+  try {
+    if (window.orianaDb) {
+      const { error } = await window.orianaDb
+        .from(window.ORIANA_TABLE)
+        .delete()
+        .eq("id", targetId);
+
+      if (error) throw error;
+      await fetchGuestsFromDb();
+    } else {
+      guestsCache = guestsCache.filter((g) => g.id !== targetId);
+      saveLocalGuests(guestsCache);
+      renderList();
+    }
+    closeDeleteModal();
+  } catch (err) {
+    console.error("Error eliminando invitado:", err);
+    alert("No se pudo eliminar el invitado. Verifica tus permisos en Supabase.");
+  } finally {
+    btnConfirmDelete.disabled = false;
+  }
 });
 
-guestListEl.addEventListener("click", (e) => {
+guestListEl.addEventListener("click", async (e) => {
   const btn = e.target.closest("button[data-action]");
   if (!btn) return;
 
-  const id = Number(btn.dataset.id);
+  const id = String(btn.dataset.id);
   const action = btn.dataset.action;
-  const guests = getGuests();
-  const idx = guests.findIndex((g) => g.id === id);
-  if (idx === -1) return;
+  const guest = guestsCache.find((g) => g.id === id);
+  if (!guest) return;
 
   if (action === "toggle-ingreso") {
-    if (!guests[idx].ingreso) {
-      guests[idx].ingreso = true;
-      guests[idx].hora_ingreso = formatCurrentTime();
+    const nextIngreso = !guest.ingreso;
+    const nextEstado = nextIngreso ? "ingreso" : "confirmado";
+
+    if (window.orianaDb) {
+      const { error } = await window.orianaDb
+        .from(window.ORIANA_TABLE)
+        .update({ estado_puerta: nextEstado })
+        .eq("id", id);
+
+      if (error) {
+        console.error("Error actualizando ingreso:", error);
+        return;
+      }
+      await fetchGuestsFromDb();
     } else {
-      guests[idx].ingreso = false;
-      guests[idx].hora_ingreso = null;
+      guest.ingreso = nextIngreso;
+      guest.hora_ingreso = nextIngreso ? formatCurrentTime() : null;
+      saveLocalGuests(guestsCache);
+      renderList();
     }
-    saveGuests(guests);
-    renderList();
   } else if (action === "edit") {
-    openEditModal(guests[idx]);
+    openEditModal(guest);
   } else if (action === "delete") {
-    openDeleteModal(guests[idx]);
+    openDeleteModal(guest);
   }
 });
 
@@ -301,8 +444,66 @@ tabButtons.forEach((btn) => {
   });
 });
 
-window.addEventListener("storage", (e) => {
-  if (e.key === STORAGE_KEY) renderList();
-});
+// =========================================================
+// AUTENTICACIÓN CON SUPABASE AUTH PARA CONTROL EN PUERTA
+// =========================================================
+async function checkAuthAndInit() {
+  if (!window.orianaDb) {
+    if (loginGate) loginGate.classList.add("hidden");
+    await fetchGuestsFromDb();
+    return;
+  }
 
-renderList();
+  const { data: { session } } = await window.orianaDb.auth.getSession();
+
+  if (session) {
+    if (loginGate) loginGate.classList.add("hidden");
+    if (btnLogout) btnLogout.style.display = "inline-block";
+
+    if (!listaIniciada) {
+      listaIniciada = true;
+      await fetchGuestsFromDb();
+      subscribeRealtime();
+    }
+  } else {
+    if (loginGate) loginGate.classList.remove("hidden");
+    if (btnLogout) btnLogout.style.display = "none";
+  }
+}
+
+if (loginForm) {
+  loginForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    loginError.style.display = "none";
+    btnLoginSubmit.disabled = true;
+    btnLoginSubmit.textContent = "VERIFICANDO...";
+
+    const email = document.getElementById("loginEmail").value.trim();
+    const password = document.getElementById("loginPassword").value;
+
+    const { error } = await window.orianaDb.auth.signInWithPassword({
+      email,
+      password
+    });
+
+    btnLoginSubmit.disabled = false;
+    btnLoginSubmit.textContent = "INGRESAR A LA LISTA";
+
+    if (error) {
+      loginError.textContent = "Correo o contraseña incorrectos.";
+      loginError.style.display = "block";
+      return;
+    }
+
+    await checkAuthAndInit();
+  });
+}
+
+if (btnLogout) {
+  btnLogout.addEventListener("click", async () => {
+    await window.orianaDb.auth.signOut();
+    location.reload();
+  });
+}
+
+checkAuthAndInit();
