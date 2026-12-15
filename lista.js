@@ -1,5 +1,9 @@
 const STORAGE_KEY = "oriana_invitados_demo";
 
+function getSupabaseClient() {
+  return window.orianaDb || window.supabaseClient || window.sb || null;
+}
+
 // Referencias de Login (Supabase Auth)
 const loginGate = document.getElementById("loginGate");
 const loginForm = document.getElementById("loginForm");
@@ -91,13 +95,14 @@ function mapDbRow(row) {
 }
 
 async function fetchGuestsFromDb() {
-  if (!window.orianaDb) {
+  const db = getSupabaseClient();
+  if (!db) {
     guestsCache = getLocalGuests().map(mapDbRow);
     renderList();
     return;
   }
 
-  const { data, error } = await window.orianaDb
+  const { data, error } = await db
     .from(window.ORIANA_TABLE)
     .select("*")
     .order("id", { ascending: false });
@@ -115,9 +120,10 @@ async function fetchGuestsFromDb() {
 }
 
 function subscribeRealtime() {
-  if (!window.orianaDb || realtimeChannel) return;
+  const db = getSupabaseClient();
+  if (!db || realtimeChannel) return;
 
-  realtimeChannel = window.orianaDb
+  realtimeChannel = db
     .channel("invitados-oriana-puerta")
     .on(
       "postgres_changes",
@@ -279,6 +285,8 @@ doorGuestForm.addEventListener("submit", async (e) => {
   btnSubmitFormModal.disabled = true;
   btnSubmitFormModal.textContent = "GUARDANDO...";
 
+  const db = getSupabaseClient();
+
   try {
     // MODO EDICIÓN
     if (editingGuestId !== null) {
@@ -290,8 +298,8 @@ doorGuestForm.addEventListener("submit", async (e) => {
         return;
       }
 
-      if (window.orianaDb) {
-        const { error } = await window.orianaDb
+      if (db) {
+        const { error } = await db
           .from(window.ORIANA_TABLE)
           .update({
             nombre_completo: nombre,
@@ -324,8 +332,8 @@ doorGuestForm.addEventListener("submit", async (e) => {
     const marcoIngreso = doorGuestEntered.checked;
     const estadoPuerta = marcoIngreso ? "ingreso" : "confirmado";
 
-    if (window.orianaDb) {
-      const { error } = await window.orianaDb
+    if (db) {
+      const { error } = await db
         .from(window.ORIANA_TABLE)
         .insert([
           {
@@ -372,10 +380,11 @@ btnConfirmDelete.addEventListener("click", async () => {
   if (deletingGuestId === null) return;
   const targetId = deletingGuestId;
   btnConfirmDelete.disabled = true;
+  const db = getSupabaseClient();
 
   try {
-    if (window.orianaDb) {
-      const { error } = await window.orianaDb
+    if (db) {
+      const { error } = await db
         .from(window.ORIANA_TABLE)
         .delete()
         .eq("id", targetId);
@@ -405,12 +414,14 @@ guestListEl.addEventListener("click", async (e) => {
   const guest = guestsCache.find((g) => g.id === id);
   if (!guest) return;
 
+  const db = getSupabaseClient();
+
   if (action === "toggle-ingreso") {
     const nextIngreso = !guest.ingreso;
     const nextEstado = nextIngreso ? "ingreso" : "confirmado";
 
-    if (window.orianaDb) {
-      const { error } = await window.orianaDb
+    if (db) {
+      const { error } = await db
         .from(window.ORIANA_TABLE)
         .update({ estado_puerta: nextEstado })
         .eq("id", id);
@@ -448,13 +459,14 @@ tabButtons.forEach((btn) => {
 // AUTENTICACIÓN CON SUPABASE AUTH PARA CONTROL EN PUERTA
 // =========================================================
 async function checkAuthAndInit() {
-  if (!window.orianaDb) {
+  const db = getSupabaseClient();
+  if (!db) {
     if (loginGate) loginGate.classList.add("hidden");
     await fetchGuestsFromDb();
     return;
   }
 
-  const { data: { session } } = await window.orianaDb.auth.getSession();
+  const { data: { session } } = await db.auth.getSession();
 
   if (session) {
     if (loginGate) loginGate.classList.add("hidden");
@@ -478,10 +490,11 @@ if (loginForm) {
     btnLoginSubmit.disabled = true;
     btnLoginSubmit.textContent = "VERIFICANDO...";
 
+    const db = getSupabaseClient();
     const email = document.getElementById("loginEmail").value.trim();
     const password = document.getElementById("loginPassword").value;
 
-    const { error } = await window.orianaDb.auth.signInWithPassword({
+    const { error } = await db.auth.signInWithPassword({
       email,
       password
     });
@@ -501,8 +514,24 @@ if (loginForm) {
 
 if (btnLogout) {
   btnLogout.addEventListener("click", async () => {
-    await window.orianaDb.auth.signOut();
-    location.reload();
+    btnLogout.disabled = true;
+    btnLogout.textContent = "Saliendo...";
+    try {
+      const db = getSupabaseClient();
+      if (db && db.auth) {
+        await db.auth.signOut();
+      }
+      // Limpia cualquier token de sesión de Supabase en localStorage por seguridad
+      Object.keys(localStorage).forEach((key) => {
+        if (key.startsWith("sb-") && key.endsWith("-auth-token")) {
+          localStorage.removeItem(key);
+        }
+      });
+    } catch (err) {
+      console.error("Error cerrando sesión:", err);
+    } finally {
+      window.location.replace("./lista.html");
+    }
   });
 }
 
