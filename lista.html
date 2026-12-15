@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lista de Invitados — Oriana Carpio 16</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23ffe6ee' stroke='%23d15b7c' stroke-width='3'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='Georgia,serif' font-style='italic' font-weight='700' font-size='28' fill='%23962246'%3E16%3C/text%3E%3C/svg%3E" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Cinzel:wght@600;700&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="./lista.css" />
+</head>
+<body>
+  <main class="container">
+    <header class="header-card">
+      <div class="header-top">
+        <a href="./index.html" class="back-link">← Invitación</a>
+        <span class="event-tag">12 ENE · 2:00 PM · MEJÍA</span>
+      </div>
+      <h1 class="title-script">Oriana Carpio 16</h1>
+      <p class="subtitle">CONTROL DE INGRESO · POOL PARTY</p>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-num" id="statTotal">0</div>
+          <div class="stat-label">Confirmados</div>
+        </div>
+        <div class="stat-box ok">
+          <div class="stat-num" id="statEntered">0</div>
+          <div class="stat-label">Ingresaron</div>
+        </div>
+        <div class="stat-box wait">
+          <div class="stat-num" id="statPending">0</div>
+          <div class="stat-label">Faltan</div>
+        </div>
+      </div>
+    </header>
+
+    <section class="controls-card">
+      <div class="search-row">
+        <input
+          type="search"
+          id="searchInput"
+          class="search-input"
+          placeholder="Buscar invitado por nombre..."
+          autocomplete="off"
+        />
+        <button type="button" class="btn-add-door" id="btnAddDoor">+ Puerta</button>
+      </div>
+
+      <div class="filter-tabs" role="tablist">
+        <button type="button" class="tab-btn active" data-filter="all">Todos</button>
+        <button type="button" class="tab-btn" data-filter="pending">Por llegar</button>
+        <button type="button" class="tab-btn" data-filter="entered">Ingresaron</button>
+      </div>
+    </section>
+
+    <section class="guest-sheet" id="guestList" aria-live="polite"></section>
+  </main>
+
+  <div class="door-modal-backdrop" id="guestFormModal" role="dialog" aria-modal="true" aria-labelledby="formModalTitle">
+    <div class="door-modal-card">
+      <button type="button" class="door-modal-close" id="btnCloseFormModal" aria-label="Cerrar">×</button>
+      <h2 class="door-modal-title" id="formModalTitle">Registrar en puerta</h2>
+      <p class="door-modal-desc" id="formModalDesc">Ingresa el nombre y apellido completo del invitado.</p>
+
+      <form id="doorGuestForm">
+        <div class="field">
+          <label for="doorGuestName">Nombre y Apellido *</label>
+          <input
+            type="text"
+            id="doorGuestName"
+            placeholder="Ej. Valeria Mendoza"
+            required
+            minlength="3"
+            autocomplete="off"
+          />
+        </div>
+
+        <label class="checkbox-row" id="checkEnteredWrapper">
+          <input type="checkbox" id="doorGuestEntered" />
+          <span>Marcar ingreso inmediato (con hora actual)</span>
+        </label>
+
+        <p class="form-error" id="doorFormError"></p>
+
+        <div class="modal-btn-row">
+          <button type="button" class="btn-modal-cancel" id="btnCancelFormModal">Cancelar</button>
+          <button type="submit" class="btn-modal-save" id="btnSubmitFormModal">REGISTRAR</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="door-modal-backdrop" id="deleteModal" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+    <div class="door-modal-card">
+      <button type="button" class="door-modal-close" id="btnCloseDeleteModal" aria-label="Cerrar">×</button>
+      <h2 class="door-modal-title" id="deleteModalTitle">Eliminar invitado</h2>
+      <p class="door-modal-desc">¿Seguro que deseas quitar de la lista a:</p>
+      <p class="delete-target-name" id="deleteTargetName">Invitado</p>
+
+      <div class="modal-btn-row">
+        <button type="button" class="btn-modal-cancel" id="btnCancelDelete">Cancelar</button>
+        <button type="button" class="btn-modal-danger" id="btnConfirmDelete">ELIMINAR</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./lista.js"></script>
+</body>
+</html>
