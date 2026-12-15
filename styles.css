@@ -19,11 +19,15 @@
 
 body {
   min-height: 100dvh;
-  background: #171013;
+  background:
+    radial-gradient(circle at 18% 16%, rgba(255, 214, 228, 0.85) 0%, transparent 45%),
+    radial-gradient(circle at 84% 22%, rgba(136, 182, 188, 0.65) 0%, transparent 48%),
+    radial-gradient(circle at 78% 85%, rgba(248, 210, 222, 0.75) 0%, transparent 50%),
+    linear-gradient(165deg, #fde8ef 0%, #e9f4f6 52%, #f8d2de 100%);
   display: flex;
   justify-content: center;
   align-items: center;
-  padding: 12px;
+  padding: 8px 6px;
   font-family: 'Cormorant Garamond', serif;
   overflow-x: hidden;
 }
@@ -205,11 +209,11 @@ body {
 /* INVITACIÓN PRINCIPAL */
 .invitation-stage {
   width: 100%;
-  max-width: 450px;
+  max-width: 500px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   opacity: 0;
   transform: translateY(44px) scale(0.93);
   transition: opacity 0.95s cubic-bezier(0.22, 1, 0.36, 1) 1.05s,
@@ -226,56 +230,58 @@ body {
   display: flex;
   justify-content: flex-end;
   gap: 8px;
+  padding: 0 4px;
 }
 
 .btn-replay {
-  padding: 5px 12px;
+  padding: 6px 13px;
   border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  background: rgba(255, 255, 255, 0.12);
-  color: #ffe8ef;
+  border: 1px solid rgba(209, 91, 124, 0.35);
+  background: rgba(255, 250, 252, 0.9);
+  color: var(--rose-dark);
   font-family: 'Montserrat', sans-serif;
-  font-size: 0.7rem;
+  font-size: 0.72rem;
   font-weight: 600;
   cursor: pointer;
+  box-shadow: 0 4px 12px rgba(150, 34, 70, 0.14);
+  transition: background-color 0.2s ease;
 }
 
 .btn-replay:hover {
-  background: rgba(255, 255, 255, 0.22);
+  background: #ffffff;
 }
 
 .card-invitation {
   position: relative;
   width: 100%;
-  aspect-ratio: 3 / 4;
-  border-radius: 18px;
+  aspect-ratio: 9 / 14;
+  border-radius: 22px;
   overflow: hidden;
   background-image: url('./fondo-oriana.jpeg');
   background-size: cover;
   background-position: center;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 22px 54px rgba(120, 32, 62, 0.28);
   display: flex;
   justify-content: center;
   align-items: center;
 }
 
-/* Área interior más amplia para dar mayor escala al contenido */
 .content-overlay {
   position: relative;
-  width: 68%;
+  width: 66%;
   height: 89%;
-  margin-top: 4%;
+  margin-top: 3.5%;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
   text-align: center;
-  padding: 12px 6px 10px;
+  padding: 12px 4px 10px;
   z-index: 2;
 }
 
 .divider-heart {
-  width: 86%;
+  width: 85%;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -302,9 +308,9 @@ body {
 
 .tagline {
   font-family: 'Cinzel', serif;
-  font-size: clamp(0.62rem, 2.05vw, 0.78rem);
+  font-size: clamp(0.6rem, 1.95vw, 0.76rem);
   font-weight: 700;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.11em;
   color: var(--text-dark);
 }
 
@@ -316,18 +322,18 @@ body {
 .sparkle {
   position: absolute;
   color: var(--gold-accent);
-  font-size: 12px;
+  font-size: 11px;
   pointer-events: none;
 }
 
 .s1 { top: 2px; left: 2%; }
-.s2 { top: 26px; left: 0; font-size: 9px; }
+.s2 { top: 24px; left: 0; font-size: 8px; }
 .s3 { top: 4px; right: 2%; }
-.s4 { top: 28px; right: 0; font-size: 9px; }
+.s4 { top: 26px; right: 0; font-size: 8px; }
 
 .guest-name {
   font-family: 'Alex Brush', cursive;
-  font-size: clamp(2.65rem, 9.8vw, 3.55rem);
+  font-size: clamp(2.45rem, 9.2vw, 3.4rem);
   font-weight: 400;
   line-height: 0.92;
   color: var(--rose-primary);
@@ -343,7 +349,7 @@ body {
 }
 
 .swirl-svg {
-  width: 44px;
+  width: 42px;
   height: 12px;
   stroke: var(--rose-light);
   fill: none;
@@ -358,12 +364,12 @@ body {
   font-family: 'Cormorant Garamond', serif;
   font-style: italic;
   font-weight: 700;
-  font-size: clamp(2.45rem, 8.8vw, 3.2rem);
+  font-size: clamp(2.35rem, 8.5vw, 3.1rem);
   line-height: 0.92;
   color: var(--rose-primary);
 }
 
-/* POOL PARTY CON MAYOR PRESENCIA DENTRO DEL MARCO */
+/* POOL PARTY */
 .pool-party-block {
   display: flex;
   flex-direction: column;
@@ -373,51 +379,51 @@ body {
 
 .heart-accent {
   color: var(--rose-primary);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1;
-  margin-bottom: 1px;
+  margin-bottom: 2px;
 }
 
 .pool-letters {
   display: flex;
-  gap: 3px;
+  gap: 4px;
   font-family: 'Montserrat', sans-serif;
-  font-weight: 800;
-  font-size: clamp(2.65rem, 10.4vw, 3.7rem);
-  line-height: 0.95;
+  font-weight: 900;
+  font-size: clamp(2.85rem, 11.2vw, 4rem);
+  line-height: 0.94;
   background: linear-gradient(180deg, #ffd1df 0%, #ea5b84 44%, #a8284e 84%, #fbaec4 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
-  -webkit-text-stroke: 1.3px #9e274a;
-  filter: drop-shadow(0 3px 4px rgba(139, 34, 65, 0.38));
+  -webkit-text-stroke: 1.5px #8a193b;
+  filter: drop-shadow(0 5px 8px rgba(139, 34, 65, 0.45));
 }
 
 .party-label {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-top: 2px;
+  margin-top: 3px;
   font-family: 'Cinzel', serif;
-  font-size: clamp(1.24rem, 4.7vw, 1.65rem);
+  font-size: clamp(1.22rem, 4.6vw, 1.62rem);
   font-weight: 700;
   letter-spacing: 0.22em;
   color: var(--rose-dark);
 }
 
-/* DATOS DEL EVENTO AMPLIADOS */
+/* DATOS DEL EVENTO */
 .event-details {
   width: 100%;
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 9px;
   text-align: left;
-  padding: 0 2px;
+  padding: 2px 4px 2px 2px;
 }
 
 .item-detail {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 10px;
 }
 
 .icon-circle {
@@ -442,20 +448,23 @@ body {
 .text-group {
   display: flex;
   flex-direction: column;
-  line-height: 1.15;
+  gap: 1px;
+  line-height: 1.16;
+  max-width: calc(100% - 38px);
 }
 
 .label {
-  font-size: clamp(0.9rem, 2.9vw, 1.04rem);
+  font-size: clamp(0.92rem, 3vw, 1.06rem);
   font-weight: 700;
   color: var(--rose-primary);
 }
 
 .value {
   font-family: 'Cinzel', serif;
-  font-size: clamp(0.72rem, 2.35vw, 0.86rem);
+  font-size: clamp(0.7rem, 2.25vw, 0.84rem);
   font-weight: 700;
   color: var(--text-dark);
+  line-height: 1.18;
 }
 
 .btn-maps {
@@ -495,14 +504,14 @@ body {
 
 .btn-confirm {
   width: 86%;
-  max-width: 225px;
-  padding: 9px 13px;
+  max-width: 220px;
+  padding: 9px 12px;
   border-radius: 999px;
   border: 1.5px solid #ffd588;
   background: linear-gradient(135deg, #ec4879 0%, var(--rose-dark) 100%);
   color: #ffffff;
   font-family: 'Cinzel', serif;
-  font-size: clamp(0.76rem, 2.5vw, 0.92rem);
+  font-size: clamp(0.74rem, 2.45vw, 0.9rem);
   font-weight: 700;
   letter-spacing: 0.08em;
   line-height: 1.18;
@@ -517,7 +526,7 @@ body {
 }
 
 .bottom-swirl {
-  width: 96px;
+  width: 94px;
   height: 12px;
   stroke: var(--rose-primary);
   fill: none;
@@ -835,81 +844,4 @@ body {
 
 .btn-popup-ok:hover {
   transform: scale(1.02);
-}
-
-/* =========================================================
-   FONDO ACORDE A LA INVITACIÓN + "POOL" MÁS NOTORIO
-   ========================================================= */
-body {
-  background:
-    radial-gradient(circle at 18% 16%, rgba(255, 214, 228, 0.85) 0%, transparent 45%),
-    radial-gradient(circle at 84% 22%, rgba(136, 182, 188, 0.65) 0%, transparent 48%),
-    radial-gradient(circle at 78% 85%, rgba(248, 210, 222, 0.75) 0%, transparent 50%),
-    linear-gradient(165deg, #fde8ef 0%, #e9f4f6 52%, #f8d2de 100%);
-}
-
-.top-toolbar .btn-replay {
-  background: rgba(255, 250, 252, 0.88);
-  color: var(--rose-dark);
-  border: 1px solid rgba(209, 91, 124, 0.35);
-  box-shadow: 0 4px 12px rgba(150, 34, 70, 0.14);
-}
-
-.top-toolbar .btn-replay:hover {
-  background: #ffffff;
-}
-
-.pool-letters {
-  gap: 4px;
-  font-size: clamp(2.85rem, 11.2vw, 4rem);
-  font-weight: 900;
-  line-height: 0.94;
-  -webkit-text-stroke: 1.5px #8a193b;
-  filter: drop-shadow(0 5px 8px rgba(139, 34, 65, 0.45));
-}
-
-/* =========================================================
-   CUADRO MÁS GRANDE SIN ACHICAR NADA DE ADENTRO
-   ========================================================= */
-body {
-  padding: 8px 6px;
-}
-
-.invitation-stage {
-  max-width: 500px;
-  gap: 8px;
-}
-
-.card-invitation {
-  aspect-ratio: 9 / 13.4;
-  border-radius: 22px;
-}
-
-.content-overlay {
-  width: 72%;
-  height: 90%;
-  margin-top: 3.5%;
-  padding: 12px 6px 10px;
-}
-
-/* =========================================================
-   CUADRE FINAL DE DATOS (LUGAR, FECHA, HORA)
-   ========================================================= */
-.event-details {
-  width: 100%;
-  padding: 2px 6px 2px 2px;
-  gap: 8px;
-}
-
-.item-detail {
-  gap: 10px;
-}
-
-.text-group {
-  gap: 1px;
-  max-width: calc(100% - 38px);
-}
-
-.value {
-  line-height: 1.18;
 }
