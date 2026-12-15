@@ -978,3 +978,120 @@ body {
   font-size: clamp(0.56rem, 1.75vw, 0.68rem);
   letter-spacing: 0.02em;
 }
+
+/* =========================================================
+   MAYOR CONTRASTE Y MOVIMIENTO EN TEXTOS DE LA INVITACIÓN
+   ========================================================= */
+
+/* 1. Encabezado "ESTÁS INVITADO A CELEBRAR" */
+.invited-label,
+.invite-subtitle,
+.header-subtitle {
+  font-weight: 800;
+  color: #5a1228;
+  letter-spacing: 0.16em;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+/* 2. Nombre "Oriana Carpio" y "16" más notorios y con flotación suave */
+.script-name,
+.guest-title,
+.main-title {
+  color: #b82952;
+  -webkit-text-stroke: 0.4px rgba(130, 20, 54, 0.35);
+  text-shadow:
+    0 2px 0 #ffffff,
+    0 6px 16px rgba(150, 34, 70, 0.28);
+  animation: floatTitle 3.8s ease-in-out infinite;
+}
+
+.age-number,
+.number-16 {
+  color: #a81e46;
+  font-weight: 700;
+  text-shadow:
+    0 2px 0 #ffffff,
+    0 4px 12px rgba(150, 34, 70, 0.25);
+  animation: pulseNumber 3s ease-in-out infinite;
+}
+
+/* 3. "POOL PARTY" con relieve marcado y brillo sutil */
+.pool-title,
+.pool-word {
+  filter: drop-shadow(0 4px 8px rgba(120, 22, 52, 0.32));
+  animation: poolBounce 3.4s ease-in-out infinite;
+}
+
+.party-subtitle,
+.party-word {
+  color: #6b142f;
+  font-weight: 800;
+  letter-spacing: 0.28em;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.9);
+  animation: partyGlow 2.8s ease-in-out infinite;
+}
+
+/* 4. Datos de Lugar, Fecha y Hora más legibles */
+.info-value,
+.detail-value,
+.event-detail-text {
+  color: #241318;
+  font-weight: 800;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+/* 5. Botón "CONFIRME ASISTENCIA!!" con latido suave */
+.btn-confirm,
+#btnOpenRsvp {
+  box-shadow: 0 10px 24px rgba(150, 34, 70, 0.38);
+  animation: ctaPulse 2.4s ease-in-out infinite;
+}
+
+@keyframes floatTitle {
+  0%, 100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-4px) scale(1.02);
+  }
+}
+
+@keyframes pulseNumber {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.07);
+  }
+}
+
+@keyframes poolBounce {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes partyGlow {
+  0%, 100% {
+    opacity: 0.92;
+    letter-spacing: 0.28em;
+  }
+  50% {
+    opacity: 1;
+    letter-spacing: 0.33em;
+  }
+}
+
+@keyframes ctaPulse {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 10px 24px rgba(150, 34, 70, 0.36);
+  }
+  50% {
+    transform: scale(1.035);
+    box-shadow: 0 14px 30px rgba(226, 70, 118, 0.52);
+  }
+}
