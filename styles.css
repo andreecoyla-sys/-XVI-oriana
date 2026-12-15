@@ -872,3 +872,77 @@ body {
   letter-spacing: 0.04em;
   box-shadow: 0 2px 7px rgba(150, 34, 70, 0.12);
 }
+
+/* =========================================================
+   AJUSTES FINALES: ORIANA, 16, POOL PARTY Y NOTAS DE COLOR
+   ========================================================= */
+.guest-name {
+  font-size: clamp(2.65rem, 9.9vw, 3.65rem);
+}
+
+.age-block {
+  margin-top: 4px;
+}
+
+.age-num {
+  font-size: clamp(2.45rem, 8.9vw, 3.25rem);
+}
+
+.pool-party-block {
+  margin-top: 2px;
+}
+
+.pool-letters {
+  font-size: clamp(3.05rem, 12vw, 4.25rem);
+}
+
+.party-label {
+  font-size: clamp(1.34rem, 5vw, 1.78rem);
+}
+
+.event-details {
+  gap: 10px;
+}
+
+.label {
+  font-size: clamp(0.96rem, 3.1vw, 1.1rem);
+}
+
+.value {
+  font-size: clamp(0.74rem, 2.35vw, 0.88rem);
+}
+
+.event-extras {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  margin: 2px 0;
+}
+
+.extra-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-family: 'Cinzel', serif;
+  font-size: clamp(0.64rem, 2vw, 0.76rem);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  box-shadow: 0 3px 9px rgba(150, 34, 70, 0.18);
+}
+
+.pill-gift {
+  background: linear-gradient(135deg, #fff0f5 0%, #ffd8e6 100%);
+  border: 1px solid var(--rose-primary);
+  color: var(--rose-dark);
+}
+
+.pill-show {
+  background: linear-gradient(135deg, #e24676 0%, #962246 100%);
+  border: 1px solid #ffd588;
+  color: #ffffff;
+}
