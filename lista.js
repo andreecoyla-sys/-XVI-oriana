@@ -85,7 +85,6 @@ function escapeHtml(text) {
   return div.innerHTML;
 }
 
-// Normaliza registros de Supabase al formato visual de la lista
 function mapDbRow(row) {
   const isEntered = row.estado_puerta === "ingreso" || Boolean(row.ingreso);
   return {
@@ -292,7 +291,6 @@ doorGuestForm.addEventListener("submit", async (e) => {
   const db = getSupabaseClient();
 
   try {
-    // MODO EDICIÓN
     if (editingGuestId !== null) {
       const duplicado = guestsCache.some(
         (g) => g.id !== editingGuestId && normalizeText(g.nombre_completo) === nombreNorm
@@ -324,7 +322,6 @@ doorGuestForm.addEventListener("submit", async (e) => {
       return;
     }
 
-    // MODO REGISTRO NUEVO EN PUERTA
     const duplicado = guestsCache.some(
       (g) => normalizeText(g.nombre_completo) === nombreNorm
     );
@@ -373,7 +370,7 @@ doorGuestForm.addEventListener("submit", async (e) => {
     closeFormModal();
   } catch (err) {
     console.error("Error guardando invitado:", err);
-    showFormError("No se pudo guardar en Supabase. Revisa tu conexión o permisos.");
+    showFormError(err?.message || "No se pudo guardar en Supabase.");
   } finally {
     btnSubmitFormModal.disabled = false;
     btnSubmitFormModal.textContent = originalText;
@@ -403,7 +400,7 @@ btnConfirmDelete.addEventListener("click", async () => {
     closeDeleteModal();
   } catch (err) {
     console.error("Error eliminando invitado:", err);
-    alert("No se pudo eliminar el invitado. Verifica tus permisos en Supabase.");
+    alert(err?.message || "No se pudo eliminar el invitado.");
   } finally {
     btnConfirmDelete.disabled = false;
   }
