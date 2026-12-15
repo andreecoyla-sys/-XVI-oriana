@@ -924,3 +924,77 @@ body::before {
     justify-content: space-between;
   }
 }
+
+/* =========================================================
+   PROTAGONISMO MÁXIMO PARA "POOL PARTY"
+   ========================================================= */
+.pool-party-block {
+  position: relative;
+  margin: 10px auto 12px;
+  padding: 6px 8px;
+  text-align: center;
+  line-height: 1;
+}
+
+.pool-party-block .heart-accent {
+  display: block;
+  font-size: clamp(1.05rem, 3.2vw, 1.35rem);
+  margin-bottom: 2px;
+}
+
+.pool-party-block .pool-letters {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: clamp(2px, 1.2vw, 7px);
+  font-family: "Montserrat", sans-serif;
+  font-weight: 900;
+  font-size: clamp(2.85rem, 11.8vw, 4.45rem);
+  letter-spacing: 0.04em;
+  line-height: 0.92;
+  text-transform: uppercase;
+  background: linear-gradient(180deg, #ff7aa8 0%, #d83167 52%, #8e143c 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter:
+    drop-shadow(0 4px 10px rgba(142, 20, 60, 0.28))
+    drop-shadow(0 1px 0 rgba(255, 255, 255, 0.85));
+  transform: scale(1.04);
+}
+
+.pool-party-block .pool-letters span {
+  display: inline-block;
+  transition: transform 0.25s ease;
+}
+
+.pool-party-block .party-label {
+  margin-top: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 5px 16px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #c92a5d 0%, #8e143c 100%);
+  color: #fff7fa;
+  font-family: "Montserrat", sans-serif;
+  font-weight: 800;
+  font-size: clamp(1.05rem, 4.2vw, 1.45rem);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  box-shadow: 0 6px 16px rgba(142, 20, 60, 0.32);
+}
+
+@media (max-width: 420px) {
+  .pool-party-block .pool-letters {
+    font-size: clamp(2.65rem, 12.6vw, 3.6rem);
+    letter-spacing: 0.02em;
+  }
+
+  .pool-party-block .party-label {
+    font-size: clamp(0.95rem, 4vw, 1.2rem);
+    letter-spacing: 0.16em;
+    padding: 4px 12px;
+  }
+}
