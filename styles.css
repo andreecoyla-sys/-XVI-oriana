@@ -1204,3 +1204,27 @@ body {
     transform: scale(1.2) rotate(15deg);
   }
 }
+
+/* =========================================================
+   CORRECCIÓN DE RELLENO EN "POOL" (SAFARI / iOS) Y ESPACIADO
+   ========================================================= */
+
+/* 1. Espaciado entre "ESTÁS INVITADO A CELEBRAR" y "Oriana Carpio" */
+.top-section {
+  margin-bottom: 10px;
+}
+
+.top-section .tagline {
+  margin-bottom: 6px;
+}
+
+/* 2. Relleno degradado visible en Safari/iOS y escritorio para "POOL" */
+.pool-party-block .pool-letters span {
+  background: linear-gradient(180deg, #f3769d 0%, #c83362 55%, #8e1b40 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: #c83362;
+  -webkit-text-fill-color: transparent;
+  -webkit-text-stroke: 1.5px #7c1636;
+  filter: drop-shadow(0 4px 8px rgba(120, 22, 52, 0.28));
+}
