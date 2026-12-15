@@ -2,56 +2,112 @@ const EVENT_DATA = {
   lugar: "Marbella bungalows Mejia",
   mapsUrl: "https://maps.app.goo.gl/WbkRQ1frBEGucXYg7",
   fecha: "12 de enero",
-  hora: "2:00 PM",
+  hora: "2:00 PM - 8:30 PM",
   targetIso: "2027-01-12T14:00:00-05:00"
 };
 
-function normalizeText(value) {
-  return String(value || "")
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .replace(/\s+/g, " ")
-    .trim();
+const STORAGE_KEY = "oriana16_rsvp_list_v1";
+
+// Datos del evento y enlace a Google Maps
+document.getElementById("txtLugar").textContent = EVENT_DATA.lugar;
+document.getElementById("txtFecha").textContent = EVENT_DATA.fecha;
+document.getElementById("txtHora").textContent = EVENT_DATA.hora;
+document.getElementById("btnMaps").href = EVENT_DATA.mapsUrl;
+
+// Referencias de sobre y música
+const envelopeStage = document.getElementById("envelopeStage");
+const envelopeScene = document.getElementById("envelopeScene");
+const btnOpenEnvelope = document.getElementById("btnOpenEnvelope");
+const invitationStage = document.getElementById("invitationStage");
+const btnReplayEnvelope = document.getElementById("btnReplayEnvelope");
+const btnToggleMusic = document.getElementById("btnToggleMusic");
+const bgMusic = document.getElementById("bgMusic");
+
+let envelopeOpened = false;
+let musicPlaying = false;
+
+function updateMusicButton() {
+  btnToggleMusic.textContent = musicPlaying ? "🔊 Música" : "🔇 Activar música";
 }
 
-const txtLugar = document.getElementById("txtLugar");
-const txtFecha = document.getElementById("txtFecha");
-const txtHora = document.getElementById("txtHora");
-if (txtLugar) txtLugar.textContent = EVENT_DATA.lugar;
-if (txtFecha) txtFecha.textContent = EVENT_DATA.fecha;
-if (txtHora) txtHora.textContent = EVENT_DATA.hora;
+function playMusic() {
+  if (!bgMusic) return;
+  bgMusic.volume = 0.65;
+  bgMusic.play().then(() => {
+    musicPlaying = true;
+    updateMusicButton();
+  }).catch(() => {
+    musicPlaying = false;
+    updateMusicButton();
+  });
+}
 
-const mapsLink = document.getElementById("btnMaps");
-if (mapsLink) mapsLink.href = EVENT_DATA.mapsUrl;
+function toggleMusic() {
+  if (!bgMusic) return;
+  if (musicPlaying) {
+    bgMusic.pause();
+    musicPlaying = false;
+    updateMusicButton();
+  } else {
+    playMusic();
+  }
+}
 
-// Cuenta regresiva dentro del formulario modal
-const countdownMessage = document.getElementById("countdownMessage");
+function openEnvelope() {
+  if (envelopeOpened) return;
+  envelopeOpened = true;
+  playMusic();
+  envelopeScene.classList.add("opening");
+  invitationStage.classList.add("revealed");
+
+  setTimeout(() => {
+    envelopeStage.classList.add("fade-out");
+  }, 1550);
+}
+
+function replayEnvelope() {
+  envelopeOpened = false;
+  envelopeStage.classList.remove("fade-out");
+  envelopeScene.classList.remove("opening");
+  invitationStage.classList.remove("revealed");
+}
+
+btnOpenEnvelope.addEventListener("click", (e) => {
+  e.stopPropagation();
+  openEnvelope();
+});
+
+envelopeScene.addEventListener("click", openEnvelope);
+envelopeScene.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" || e.key === " ") {
+    e.preventDefault();
+    openEnvelope();
+  }
+});
+
+btnReplayEnvelope.addEventListener("click", replayEnvelope);
+btnToggleMusic.addEventListener("click", toggleMusic);
+
+// Cuenta regresiva en tiempo real
 const cdDays = document.getElementById("cdDays");
 const cdHours = document.getElementById("cdHours");
 const cdMins = document.getElementById("cdMins");
 const cdSecs = document.getElementById("cdSecs");
-let countdownInterval = null;
+const countdownGrid = document.getElementById("countdownGrid");
+const countdownMessage = document.getElementById("countdownMessage");
 
-function padTwo(num) {
-  return String(Math.max(0, num)).padStart(2, "0");
+function pad2(num) {
+  return String(num).padStart(2, "0");
 }
 
 function updateCountdown() {
   const targetTime = new Date(EVENT_DATA.targetIso).getTime();
-  if (Number.isNaN(targetTime)) return;
-
-  const diff = targetTime - Date.now();
+  const now = Date.now();
+  const diff = targetTime - now;
 
   if (diff <= 0) {
-    if (cdDays) cdDays.textContent = "00";
-    if (cdHours) cdHours.textContent = "00";
-    if (cdMins) cdMins.textContent = "00";
-    if (cdSecs) cdSecs.textContent = "00";
-    if (countdownMessage) {
-      countdownMessage.textContent = "¡Hoy es el Pool Party de Oriana Carpio!";
-    }
-    clearInterval(countdownInterval);
+    countdownGrid.style.display = "none";
+    countdownMessage.textContent = "¡Hoy es el Pool Party de Oriana Carpio! Te esperamos desde las 2:00 PM.";
     return;
   }
 
@@ -61,205 +117,201 @@ function updateCountdown() {
   const mins = Math.floor((totalSeconds % 3600) / 60);
   const secs = totalSeconds % 60;
 
-  if (cdDays) cdDays.textContent = String(days);
-  if (cdHours) cdHours.textContent = padTwo(hours);
-  if (cdMins) cdMins.textContent = padTwo(mins);
-  if (cdSecs) cdSecs.textContent = padTwo(secs);
+  cdDays.textContent = pad2(days);
+  cdHours.textContent = pad2(hours);
+  cdMins.textContent = pad2(mins);
+  cdSecs.textContent = pad2(secs);
 }
 
 updateCountdown();
-countdownInterval = setInterval(updateCountdown, 1000);
+setInterval(updateCountdown, 1000);
 
-// Música de fondo (./tema-oriana.mp3)
-const bgMusic = document.getElementById("bgMusic");
-const btnToggleMusic = document.getElementById("btnToggleMusic");
-let musicPlaying = false;
-
-function updateMusicButton() {
-  if (!btnToggleMusic) return;
-  btnToggleMusic.textContent = musicPlaying ? "🔊 Música" : "🔇 Pausada";
-}
-
-async function playInvitationMusic() {
-  if (!bgMusic) return;
-  try {
-    bgMusic.volume = 0.7;
-    await bgMusic.play();
-    musicPlaying = true;
-    updateMusicButton();
-  } catch (err) {
-    musicPlaying = false;
-    updateMusicButton();
-  }
-}
-
-if (btnToggleMusic && bgMusic) {
-  btnToggleMusic.addEventListener("click", async () => {
-    if (bgMusic.paused) {
-      await playInvitationMusic();
-    } else {
-      bgMusic.pause();
-      musicPlaying = false;
-      updateMusicButton();
-    }
-  });
-}
-
-// Transición secuencial del sobre (~2.35s)
-const envelopeStage = document.getElementById("envelopeStage");
-const envelopeScene = document.getElementById("envelopeScene");
-const btnOpenEnvelope = document.getElementById("btnOpenEnvelope");
-const invitationStage = document.getElementById("invitationStage");
-const btnReplayEnvelope = document.getElementById("btnReplayEnvelope");
-
-let isOpening = false;
-let fadeTimer = null;
-
-function openEnvelopeSequence() {
-  if (isOpening) return;
-  isOpening = true;
-
-  playInvitationMusic();
-  if (envelopeScene) envelopeScene.classList.add("opening");
-  if (invitationStage) invitationStage.classList.add("revealed");
-
-  fadeTimer = setTimeout(() => {
-    if (envelopeStage) envelopeStage.classList.add("fade-out");
-  }, 1600);
-}
-
-function resetEnvelopeSequence() {
-  clearTimeout(fadeTimer);
-  isOpening = false;
-  if (envelopeStage) envelopeStage.classList.remove("fade-out");
-  if (invitationStage) invitationStage.classList.remove("revealed");
-  if (envelopeScene) envelopeScene.classList.remove("opening");
-}
-
-if (btnOpenEnvelope) {
-  btnOpenEnvelope.addEventListener("click", (e) => {
-    e.stopPropagation();
-    openEnvelopeSequence();
-  });
-}
-
-if (envelopeScene) {
-  envelopeScene.addEventListener("click", openEnvelopeSequence);
-  envelopeScene.addEventListener("keydown", (e) => {
-    if (e.key === "Enter" || e.key === " ") {
-      e.preventDefault();
-      openEnvelopeSequence();
-    }
-  });
-}
-
-if (btnReplayEnvelope) {
-  btnReplayEnvelope.addEventListener("click", resetEnvelopeSequence);
-}
-
-// Modal RSVP y ventana emergente de confirmación
-const modal = document.getElementById("rsvpModal");
+// Modal RSVP + Registro individual en Supabase (con respaldo local)
+const rsvpModal = document.getElementById("rsvpModal");
 const btnOpenRsvp = document.getElementById("btnOpenRsvp");
 const btnCloseRsvp = document.getElementById("btnCloseRsvp");
-const form = document.getElementById("rsvpForm");
+const rsvpForm = document.getElementById("rsvpForm");
+const guestNameInput = document.getElementById("guestName");
+const rsvpStatus = document.getElementById("rsvpStatus");
 
-const popupModal = document.getElementById("confirmPopupModal");
-const popupCard = document.getElementById("confirmPopupCard");
+// Ventana emergente de confirmación
+const confirmPopupModal = document.getElementById("confirmPopupModal");
+const confirmPopupCard = document.getElementById("confirmPopupCard");
+const btnClosePopup = document.getElementById("btnClosePopup");
+const btnAcceptPopup = document.getElementById("btnAcceptPopup");
 const popupBadge = document.getElementById("popupBadge");
 const popupHeading = document.getElementById("popupHeading");
 const popupGuestName = document.getElementById("popupGuestName");
 const popupMainMessage = document.getElementById("popupMainMessage");
-const btnClosePopup = document.getElementById("btnClosePopup");
-const btnAcceptPopup = document.getElementById("btnAcceptPopup");
 
-if (btnOpenRsvp && modal) {
-  btnOpenRsvp.addEventListener("click", () => {
-    modal.classList.add("open");
-    const guestInput = document.getElementById("guestName");
-    if (guestInput) guestInput.focus();
-  });
+function normalizeName(text) {
+  return text
+    .trim()
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/\s+/g, " ");
 }
 
-if (btnCloseRsvp && modal) {
-  btnCloseRsvp.addEventListener("click", () => modal.classList.remove("open"));
+function getLocalGuests() {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+  } catch {
+    return [];
+  }
 }
 
-if (modal) {
-  modal.addEventListener("click", (e) => {
-    if (e.target === modal) modal.classList.remove("open");
-  });
+function saveLocalGuest(entry) {
+  const guests = getLocalGuests();
+  const exists = guests.some((g) => g.normalizedName === entry.normalizedName);
+  if (!exists) {
+    guests.push(entry);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(guests));
+  }
 }
 
-function openConfirmationPopup(nombre, yaEstabaRegistrado) {
-  if (!popupModal || !popupCard) return;
+function showConfirmPopup({ type, guestName }) {
+  confirmPopupCard.classList.remove("is-registered", "is-existing");
 
-  if (popupGuestName) popupGuestName.textContent = nombre;
-  popupCard.classList.remove("is-registered", "is-existing");
-
-  if (yaEstabaRegistrado) {
-    popupCard.classList.add("is-existing");
-    if (popupBadge) popupBadge.textContent = "★ YA ESTÁS EN LA LISTA";
-    if (popupHeading) popupHeading.textContent = "¡Ya figurabas registrado!";
-    if (popupMainMessage) {
-      popupMainMessage.textContent = `¡${nombre}, ya estás en la lista de Oriana Carpio!`;
-    }
+  if (type === "existing") {
+    confirmPopupCard.classList.add("is-existing");
+    popupBadge.textContent = "⚠ YA ESTABAS REGISTRADO/A";
+    popupHeading.textContent = "¡Ya tienes tu lugar!";
+    popupGuestName.textContent = guestName;
+    popupMainMessage.textContent =
+      "Este nombre ya se encuentra registrado en la lista de invitados. No necesitas volver a registrarte.";
   } else {
-    popupCard.classList.add("is-registered");
-    if (popupBadge) popupBadge.textContent = "✓ ASISTENCIA CONFIRMADA";
-    if (popupHeading) popupHeading.textContent = "¡Te registraste!";
-    if (popupMainMessage) {
-      popupMainMessage.textContent = `¡Listo, ${nombre}! Tu asistencia quedó registrada en la lista de Oriana Carpio.`;
-    }
+    confirmPopupCard.classList.add("is-registered");
+    popupBadge.textContent = "✓ REGISTRO EXITOSO";
+    popupHeading.textContent = "¡Te registraste!";
+    popupGuestName.textContent = guestName;
+    popupMainMessage.textContent =
+      "Tu asistencia quedó confirmada en la lista oficial del Pool Party de Oriana Carpio.";
   }
 
-  if (modal) modal.classList.remove("open");
-  popupModal.classList.add("open");
+  rsvpModal.classList.remove("open");
+  confirmPopupModal.classList.add("open");
 }
 
-function closeConfirmationPopup() {
-  if (!popupModal) return;
-  popupModal.classList.remove("open");
+function closeConfirmPopup() {
+  confirmPopupModal.classList.remove("open");
 }
 
-if (btnClosePopup) btnClosePopup.addEventListener("click", closeConfirmationPopup);
-if (btnAcceptPopup) btnAcceptPopup.addEventListener("click", closeConfirmationPopup);
-if (popupModal) {
-  popupModal.addEventListener("click", (e) => {
-    if (e.target === popupModal) closeConfirmationPopup();
-  });
-}
+btnOpenRsvp.addEventListener("click", () => {
+  rsvpStatus.style.display = "none";
+  rsvpModal.classList.add("open");
+  guestNameInput.focus();
+});
 
-if (form) {
-  form.addEventListener("submit", (e) => {
-    e.preventDefault();
+btnCloseRsvp.addEventListener("click", () => {
+  rsvpModal.classList.remove("open");
+});
 
-    const guestInput = document.getElementById("guestName");
-    const nombre = guestInput ? guestInput.value.replace(/\s+/g, " ").trim() : "";
+rsvpModal.addEventListener("click", (e) => {
+  if (e.target === rsvpModal) {
+    rsvpModal.classList.remove("open");
+  }
+});
 
-    if (nombre.length < 3) {
-      alert("Escribe tu nombre y apellido completos.");
-      return;
-    }
+btnClosePopup.addEventListener("click", closeConfirmPopup);
+btnAcceptPopup.addEventListener("click", closeConfirmPopup);
+confirmPopupModal.addEventListener("click", (e) => {
+  if (e.target === confirmPopupModal) {
+    closeConfirmPopup();
+  }
+});
 
-    const nombreNorm = normalizeText(nombre);
-    const invitados = JSON.parse(localStorage.getItem("oriana_invitados_demo") || "[]");
-    const existente = invitados.find(
-      (g) => normalizeText(g.nombre_completo) === nombreNorm
-    );
+rsvpForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
 
-    if (existente) {
-      form.reset();
-      openConfirmationPopup(existente.nombre_completo, true);
-    } else {
-      invitados.push({
-        id: Date.now(),
-        nombre_completo: nombre,
-        ingreso: false,
-        hora_ingreso: null
+  const rawName = guestNameInput.value.trim().replace(/\s+/g, " ");
+  if (rawName.length < 3) return;
+
+  const normalized = normalizeName(rawName);
+  const submitBtn = rsvpForm.querySelector(".btn-save");
+  const originalText = submitBtn.textContent;
+  submitBtn.disabled = true;
+  submitBtn.textContent = "GUARDANDO...";
+
+  try {
+    if (window.orianaDb) {
+      const { data: existingRows, error: checkError } = await window.orianaDb
+        .from(window.ORIANA_TABLE)
+        .select("id, nombre_completo")
+        .eq("nombre_normalizado", normalized)
+        .limit(1);
+
+      if (checkError) throw checkError;
+
+      if (existingRows && existingRows.length > 0) {
+        saveLocalGuest({
+          name: existingRows[0].nombre_completo,
+          normalizedName: normalized,
+          confirmedAt: new Date().toISOString()
+        });
+        showConfirmPopup({
+          type: "existing",
+          guestName: existingRows[0].nombre_completo
+        });
+        rsvpForm.reset();
+        return;
+      }
+
+      const { error: insertError } = await window.orianaDb
+        .from(window.ORIANA_TABLE)
+        .insert([
+          {
+            nombre_completo: rawName,
+            nombre_normalizado: normalized,
+            origen: "invitacion",
+            estado_puerta: "confirmado"
+          }
+        ]);
+
+      if (insertError) {
+        if (insertError.code === "23505") {
+          showConfirmPopup({
+            type: "existing",
+            guestName: rawName
+          });
+          rsvpForm.reset();
+          return;
+        }
+        throw insertError;
+      }
+
+      saveLocalGuest({
+        name: rawName,
+        normalizedName: normalized,
+        confirmedAt: new Date().toISOString()
       });
-      localStorage.setItem("oriana_invitados_demo", JSON.stringify(invitados));
-      form.reset();
-      openConfirmationPopup(nombre, false);
+
+      showConfirmPopup({
+        type: "registered",
+        guestName: rawName
+      });
+      rsvpForm.reset();
+    } else {
+      // Respaldo local si Supabase aún no está cargado
+      const localGuests = getLocalGuests();
+      const found = localGuests.find((g) => g.normalizedName === normalized);
+      if (found) {
+        showConfirmPopup({ type: "existing", guestName: found.name });
+      } else {
+        saveLocalGuest({
+          name: rawName,
+          normalizedName: normalized,
+          confirmedAt: new Date().toISOString()
+        });
+        showConfirmPopup({ type: "registered", guestName: rawName });
+      }
+      rsvpForm.reset();
     }
-  });
-}
+  } catch (err) {
+    console.error("Error guardando invitado:", err);
+    alert("Hubo un problema al conectar con la lista. Verifica tu conexión e intenta de nuevo.");
+  } finally {
+    submitBtn.disabled = false;
+    submitBtn.textContent = originalText;
+  }
+});
