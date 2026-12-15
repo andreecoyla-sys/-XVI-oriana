@@ -891,3 +891,25 @@ body {
   margin-top: 3.5%;
   padding: 12px 6px 10px;
 }
+
+/* =========================================================
+   CUADRE FINAL DE DATOS (LUGAR, FECHA, HORA)
+   ========================================================= */
+.event-details {
+  width: 100%;
+  padding: 2px 6px 2px 2px;
+  gap: 8px;
+}
+
+.item-detail {
+  gap: 10px;
+}
+
+.text-group {
+  gap: 1px;
+  max-width: calc(100% - 38px);
+}
+
+.value {
+  line-height: 1.18;
+}
