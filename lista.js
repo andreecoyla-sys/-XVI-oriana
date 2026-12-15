@@ -4,6 +4,10 @@ function getSupabaseClient() {
   return window.orianaDb || window.supabaseClient || window.sb || null;
 }
 
+function getTableName() {
+  return window.ORIANA_TABLE || "invitados_oriana";
+}
+
 // Referencias de Login (Supabase Auth)
 const loginGate = document.getElementById("loginGate");
 const loginForm = document.getElementById("loginForm");
@@ -103,7 +107,7 @@ async function fetchGuestsFromDb() {
   }
 
   const { data, error } = await db
-    .from(window.ORIANA_TABLE)
+    .from(getTableName())
     .select("*")
     .order("id", { ascending: false });
 
@@ -127,7 +131,7 @@ function subscribeRealtime() {
     .channel("invitados-oriana-puerta")
     .on(
       "postgres_changes",
-      { event: "*", schema: "public", table: window.ORIANA_TABLE },
+      { event: "*", schema: "public", table: getTableName() },
       () => {
         fetchGuestsFromDb();
       }
@@ -300,7 +304,7 @@ doorGuestForm.addEventListener("submit", async (e) => {
 
       if (db) {
         const { error } = await db
-          .from(window.ORIANA_TABLE)
+          .from(getTableName())
           .update({
             nombre_completo: nombre,
             nombre_normalizado: nombreNorm
@@ -334,7 +338,7 @@ doorGuestForm.addEventListener("submit", async (e) => {
 
     if (db) {
       const { error } = await db
-        .from(window.ORIANA_TABLE)
+        .from(getTableName())
         .insert([
           {
             nombre_completo: nombre,
@@ -385,7 +389,7 @@ btnConfirmDelete.addEventListener("click", async () => {
   try {
     if (db) {
       const { error } = await db
-        .from(window.ORIANA_TABLE)
+        .from(getTableName())
         .delete()
         .eq("id", targetId);
 
@@ -422,7 +426,7 @@ guestListEl.addEventListener("click", async (e) => {
 
     if (db) {
       const { error } = await db
-        .from(window.ORIANA_TABLE)
+        .from(getTableName())
         .update({ estado_puerta: nextEstado })
         .eq("id", id);
 
@@ -521,7 +525,6 @@ if (btnLogout) {
       if (db && db.auth) {
         await db.auth.signOut();
       }
-      // Limpia cualquier token de sesión de Supabase en localStorage por seguridad
       Object.keys(localStorage).forEach((key) => {
         if (key.startsWith("sb-") && key.endsWith("-auth-token")) {
           localStorage.removeItem(key);
