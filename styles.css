@@ -839,3 +839,88 @@ body {
 .btn-popup-ok:hover {
   transform: scale(1.02);
 }
+
+/* =========================================================
+   PANTALLA COMPLETA ESTÉTICA EN MÓVIL Y FONDO INMERSIVO
+   ========================================================= */
+
+/* Fondo ambiental difuminado en toda la pantalla (elimina las franjas negras) */
+body::before {
+  content: "";
+  position: fixed;
+  inset: -24px;
+  background:
+    linear-gradient(180deg, rgba(255, 224, 235, 0.35), rgba(35, 16, 26, 0.65)),
+    url("./fondo-oriana.jpeg") center / cover no-repeat;
+  filter: blur(22px) saturate(1.15);
+  transform: scale(1.08);
+  z-index: -1;
+  pointer-events: none;
+}
+
+.invitation-stage {
+  min-height: 100dvh;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: env(safe-area-inset-top, 12px) 12px env(safe-area-inset-bottom, 12px);
+  box-sizing: border-box;
+}
+
+/* Ajuste inmersivo para pantallas de celular */
+@media (max-width: 540px) {
+  .invitation-stage {
+    padding: 0;
+    justify-content: stretch;
+  }
+
+  /* Integrar los botones superiores dentro de la tarjeta con efecto cristal */
+  .top-toolbar {
+    position: fixed;
+    top: calc(env(safe-area-inset-top, 10px) + 10px);
+    right: 14px;
+    left: 14px;
+    z-index: 30;
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin: 0;
+    pointer-events: none;
+  }
+
+  .top-toolbar .btn-replay {
+    pointer-events: auto;
+    background: rgba(65, 22, 38, 0.58);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 230, 238, 0.45);
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+  }
+
+  /* Que la invitación llene toda la altura del teléfono con bordes limpios */
+  .card-invitation {
+    width: 100%;
+    max-width: 100%;
+    min-height: 100dvh;
+    height: 100dvh;
+    border-radius: 0;
+    margin: 0;
+    background-size: cover;
+    background-position: center center;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .content-overlay {
+    padding-top: calc(env(safe-area-inset-top, 16px) + 38px);
+    padding-bottom: calc(env(safe-area-inset-bottom, 16px) + 16px);
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+}
