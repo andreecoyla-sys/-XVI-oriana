@@ -867,3 +867,27 @@ body {
   -webkit-text-stroke: 1.5px #8a193b;
   filter: drop-shadow(0 5px 8px rgba(139, 34, 65, 0.45));
 }
+
+/* =========================================================
+   CUADRO MÁS GRANDE SIN ACHICAR NADA DE ADENTRO
+   ========================================================= */
+body {
+  padding: 8px 6px;
+}
+
+.invitation-stage {
+  max-width: 500px;
+  gap: 8px;
+}
+
+.card-invitation {
+  aspect-ratio: 9 / 13.4;
+  border-radius: 22px;
+}
+
+.content-overlay {
+  width: 72%;
+  height: 90%;
+  margin-top: 3.5%;
+  padding: 12px 6px 10px;
+}
