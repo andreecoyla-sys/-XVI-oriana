@@ -55,8 +55,15 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
   margin-bottom: 6px;
+}
+
+.header-right-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .back-link {
@@ -75,6 +82,23 @@ body {
   font-weight: 700;
   letter-spacing: 0.12em;
   color: var(--rose-dark);
+}
+
+.btn-logout {
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--rose-primary);
+  background: #fff0f5;
+  color: var(--rose-dark);
+  font-family: 'Montserrat', sans-serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-logout:hover {
+  background: var(--rose-dark);
+  color: #ffffff;
 }
 
 .title-script {
@@ -527,7 +551,7 @@ body {
   width: 100%;
   max-width: 380px;
   background: #ffffff;
-  border: 2px solid var(--rose-light, #e695ad);
+  border: 2px solid #e695ad;
   border-radius: 22px;
   padding: 28px 22px;
   text-align: center;
@@ -539,8 +563,8 @@ body {
   padding: 5px 12px;
   border-radius: 999px;
   background: #fff0f5;
-  border: 1px solid var(--rose-primary, #d15b7c);
-  color: var(--rose-dark, #962246);
+  border: 1px solid var(--rose-primary);
+  color: var(--rose-dark);
   font-size: 0.68rem;
   font-weight: 800;
   letter-spacing: 0.1em;
@@ -551,7 +575,7 @@ body {
   font-family: 'Alex Brush', cursive;
   font-size: 2.7rem;
   font-weight: 400;
-  color: var(--rose-primary, #d15b7c);
+  color: var(--rose-primary);
   line-height: 1;
 }
 
@@ -571,7 +595,7 @@ body {
   display: block;
   font-size: 0.74rem;
   font-weight: 700;
-  color: var(--rose-dark, #962246);
+  color: var(--rose-dark);
   margin-bottom: 4px;
 }
 
@@ -582,7 +606,7 @@ body {
   border: 1.5px solid #e6bcc8;
   font-family: 'Montserrat', sans-serif;
   font-size: 0.88rem;
-  color: var(--text-dark, #2c2023);
+  color: var(--text-dark);
 }
 
 .login-error {
@@ -591,7 +615,7 @@ body {
   padding: 8px 10px;
   border-radius: 10px;
   background: #ffe8ee;
-  color: var(--rose-dark, #962246);
+  color: var(--rose-dark);
   font-size: 0.74rem;
   font-weight: 700;
 }
@@ -601,46 +625,11 @@ body {
   padding: 12px;
   border: 1.5px solid #ffd588;
   border-radius: 999px;
-  background: linear-gradient(135deg, var(--rose-vibrant, #e24676) 0%, var(--rose-dark, #962246) 100%);
+  background: linear-gradient(135deg, var(--rose-vibrant) 0%, var(--rose-dark) 100%);
   color: #ffffff;
   font-family: 'Cinzel', serif;
   font-size: 0.86rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   cursor: pointer;
-}
-
-.btn-logout {
-  padding: 6px 12px;
-  border-radius: 999px;
-  border: 1px solid var(--rose-primary, #d15b7c);
-  background: #fff0f5;
-  color: var(--rose-dark, #962246);
-  font-family: 'Montserrat', sans-serif;
-  font-size: 0.72rem;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.header-right-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.btn-logout {
-  padding: 5px 12px;
-  border-radius: 999px;
-  border: 1px solid #d15b7c;
-  background: #fff0f5;
-  color: #962246;
-  font-family: 'Montserrat', sans-serif;
-  font-size: 0.72rem;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.btn-logout:hover {
-  background: #962246;
-  color: #ffffff;
 }
